@@ -1,4 +1,4 @@
-import { Calendar, Check, Delete, Plus, Tag, X } from 'lucide-react';
+import { Calendar, Check, Delete, History, Plus, Tag, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLedger } from '../context/ledgerStore';
 import type { Transaction, TransactionType } from '../types/ledger';
@@ -9,6 +9,7 @@ import {
   getTodayDateStr,
   getYesterdayDateStr,
 } from '../utils/format';
+import { getNoteSuggestions } from '../utils/noteSuggestions';
 
 interface QuickEntryModalProps {
   open: boolean;
@@ -34,7 +35,7 @@ function QuickEntryDialog({
   editingTx: Transaction | null;
   onClose: () => void;
 }) {
-  const { categories, addTx, editTx, settings } = useLedger();
+  const { categories, transactions, addTx, editTx, deleteTx, settings } = useLedger();
 
   const initialType: TransactionType = editingTx?.type ?? 'expense';
   const [type, setType] = useState<TransactionType>(initialType);
@@ -60,6 +61,23 @@ function QuickEntryDialog({
     () => categories.filter((c) => c.type === type),
     [categories, type],
   );
+
+  const noteSuggestions = useMemo(
+    () => getNoteSuggestions(transactions, categoryId, type, note, 8),
+    [transactions, categoryId, type, note],
+  );
+
+  const handleDeleteCurrent = useCallback(async () => {
+    if (!editingTx) return;
+    if (!window.confirm('确认删除这笔账单吗？')) return;
+    setSaving(true);
+    try {
+      await deleteTx(editingTx.id);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  }, [editingTx, deleteTx, onClose]);
 
   const handleTypeChange = useCallback(
     (nextType: TransactionType) => {
@@ -253,11 +271,23 @@ function QuickEntryDialog({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {toast && (
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                 {toast}
               </span>
+            )}
+            {editingTx && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleDeleteCurrent()}
+                className="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-100 disabled:opacity-50 dark:bg-rose-950/50 dark:text-rose-400 dark:hover:bg-rose-950"
+                aria-label="删除账单"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                删除
+              </button>
             )}
             <button
               type="button"
@@ -371,6 +401,30 @@ function QuickEntryDialog({
               标签
             </button>
           </div>
+
+          {noteSuggestions.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <History className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+              {noteSuggestions.map((item) => {
+                const isActive = note.trim() === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setNote(item)}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                      isActive
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <input
             ref={noteInputRef}

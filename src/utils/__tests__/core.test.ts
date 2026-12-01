@@ -9,6 +9,7 @@ import { mergeSyncPayloads } from '../../sync/mergePayload';
 import type { SyncPayload } from '../../types/ledger';
 import { parseCsvBillText } from '../billParser';
 import { evaluateExpression, expressionToCents } from '../calculator';
+import { getNoteSuggestions } from '../noteSuggestions';
 
 describe('calculator evaluator', () => {
   it('evaluates basic arithmetic expressions', () => {
@@ -180,5 +181,72 @@ describe('GitHub sync helpers', () => {
       branch: 'main',
       filePath: '账本/ledger-sync-v1.json',
     });
+  });
+});
+
+describe('note input memory suggestions', () => {
+  const sampleTxs = [
+    {
+      id: '1',
+      type: 'expense' as const,
+      amountCents: 2000,
+      categoryId: 'cat-shopping',
+      date: '2026-11-29',
+      note: '烟',
+      tags: [],
+      source: 'manual' as const,
+      createdAt: 1000,
+      updatedAt: 1000,
+      deletedAt: null,
+    },
+    {
+      id: '2',
+      type: 'expense' as const,
+      amountCents: 2500,
+      categoryId: 'cat-shopping',
+      date: '2026-11-30',
+      note: '烟+水',
+      tags: [],
+      source: 'manual' as const,
+      createdAt: 2000,
+      updatedAt: 2000,
+      deletedAt: null,
+    },
+    {
+      id: '3',
+      type: 'expense' as const,
+      amountCents: 2000,
+      categoryId: 'cat-shopping',
+      date: '2026-12-01',
+      note: '烟',
+      tags: [],
+      source: 'manual' as const,
+      createdAt: 3000,
+      updatedAt: 3000,
+      deletedAt: null,
+    },
+    {
+      id: '4',
+      type: 'expense' as const,
+      amountCents: 1800,
+      categoryId: 'cat-food',
+      date: '2026-12-01',
+      note: '瑞幸咖啡',
+      tags: [],
+      source: 'manual' as const,
+      createdAt: 4000,
+      updatedAt: 4000,
+      deletedAt: null,
+    },
+  ];
+
+  it('returns frequent notes for the selected category when query is empty', () => {
+    expect(getNoteSuggestions(sampleTxs, 'cat-shopping', 'expense', '')).toEqual(['烟', '烟+水']);
+    expect(getNoteSuggestions(sampleTxs, 'cat-food', 'expense', '')).toEqual(['瑞幸咖啡']);
+  });
+
+  it('filters notes by query and prioritizes prefix and category match', () => {
+    expect(getNoteSuggestions(sampleTxs, 'cat-shopping', 'expense', '烟')).toEqual(['烟', '烟+水']);
+    expect(getNoteSuggestions(sampleTxs, 'cat-shopping', 'expense', '水')).toEqual(['烟+水']);
   });
 });
