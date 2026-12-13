@@ -39,8 +39,16 @@ export default function App() {
   const [month, setMonth] = useState<string>(getCurrentMonthStr);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [globalToast, setGlobalToast] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setGlobalToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setGlobalToast(null), 1800);
+  };
 
   const openNewEntry = () => {
     setEditingTx(null);
@@ -203,7 +211,7 @@ export default function App() {
               if (!isSyncConfigured) setTab('settings');
               else void triggerSync();
             }}
-            className="flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 shadow-2xs ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+            className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 shadow-2xs ring-1 ring-zinc-200/70 transition active:scale-95 active:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
           >
             {syncStatus.state === 'syncing' ? (
               <RefreshCw className="h-3 w-3 animate-spin text-emerald-500" />
@@ -255,7 +263,7 @@ export default function App() {
         <button
           type="button"
           onClick={openNewEntry}
-          className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 transition active:scale-95"
+          className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 transition duration-100 active:scale-90 active:brightness-95"
           aria-label="记一笔"
         >
           <Plus className="h-7 w-7" />
@@ -276,9 +284,17 @@ export default function App() {
         />
       </nav>
 
+      {globalToast && (
+        <div className="animate-toast-pop pointer-events-none fixed top-16 left-1/2 z-[60] flex items-center gap-1.5 rounded-full bg-zinc-900/90 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md dark:bg-zinc-100/95 dark:text-zinc-900 md:top-6">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
+          <span>{globalToast}</span>
+        </div>
+      )}
+
       <QuickEntryModal
         open={modalOpen}
         editingTx={editingTx}
+        onNotify={showToast}
         onClose={() => {
           setModalOpen(false);
           setEditingTx(null);
@@ -305,7 +321,7 @@ function MobileNavBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-w-[52px] flex-col items-center gap-0.5 py-1 text-[10px] font-medium transition ${
+      className={`flex min-w-[56px] flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[10px] font-medium transition duration-100 active:scale-90 active:bg-zinc-100 dark:active:bg-zinc-800 ${
         active ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500'
       }`}
     >

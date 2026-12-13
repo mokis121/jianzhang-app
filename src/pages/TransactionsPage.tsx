@@ -355,7 +355,7 @@ export function TransactionsPage({
                         <div
                           key={tx.id}
                           onClick={() => onEditTx(tx)}
-                          className="group flex cursor-pointer items-center justify-between gap-3 px-4 py-3 transition hover:bg-zinc-50/90 dark:hover:bg-zinc-800/40"
+                          className="group flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 transition duration-100 hover:bg-zinc-50/90 active:scale-[0.985] active:bg-zinc-100 dark:hover:bg-zinc-800/40 dark:active:bg-zinc-800/80"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <div

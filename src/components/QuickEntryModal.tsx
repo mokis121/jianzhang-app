@@ -15,15 +15,17 @@ interface QuickEntryModalProps {
   open: boolean;
   editingTx: Transaction | null;
   onClose: () => void;
+  onNotify?: (message: string) => void;
 }
 
-export function QuickEntryModal({ open, editingTx, onClose }: QuickEntryModalProps) {
+export function QuickEntryModal({ open, editingTx, onClose, onNotify }: QuickEntryModalProps) {
   if (!open) return null;
   return (
     <QuickEntryDialog
       key={editingTx?.id ?? 'new'}
       editingTx={editingTx}
       onClose={onClose}
+      onNotify={onNotify}
     />
   );
 }
@@ -31,9 +33,11 @@ export function QuickEntryModal({ open, editingTx, onClose }: QuickEntryModalPro
 function QuickEntryDialog({
   editingTx,
   onClose,
+  onNotify,
 }: {
   editingTx: Transaction | null;
   onClose: () => void;
+  onNotify?: (message: string) => void;
 }) {
   const { categories, transactions, addTx, editTx, deleteTx, settings } = useLedger();
 
@@ -73,11 +77,12 @@ function QuickEntryDialog({
     setSaving(true);
     try {
       await deleteTx(editingTx.id);
+      onNotify?.('已删除账单');
       onClose();
     } finally {
       setSaving(false);
     }
-  }, [editingTx, deleteTx, onClose]);
+  }, [editingTx, deleteTx, onNotify, onClose]);
 
   const handleTypeChange = useCallback(
     (nextType: TransactionType) => {
@@ -166,6 +171,7 @@ function QuickEntryDialog({
             note,
             tags: parsedTags,
           });
+          onNotify?.(`已更新 ${settings.defaultCurrencySymbol}${(amountCents / 100).toFixed(2)}`);
           onClose();
         } else {
           await addTx({
@@ -185,6 +191,7 @@ function QuickEntryDialog({
             setToast('已记一笔，继续输入下一笔');
             window.setTimeout(() => setToast(null), 1800);
           } else {
+            onNotify?.(`已记一笔 ${settings.defaultCurrencySymbol}${(amountCents / 100).toFixed(2)}`);
             onClose();
           }
         }
@@ -192,7 +199,7 @@ function QuickEntryDialog({
         setSaving(false);
       }
     },
-    [expr, categoryId, tagsText, editingTx, editTx, type, date, time, note, onClose, addTx],
+    [expr, categoryId, tagsText, editingTx, editTx, type, date, time, note, onNotify, settings.defaultCurrencySymbol, onClose, addTx],
   );
 
   // Desktop physical keyboard support when modal is open
@@ -239,18 +246,29 @@ function QuickEntryDialog({
   const today = getTodayDateStr();
   const yesterday = getYesterdayDateStr();
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:items-center md:p-4">
-      <div className="absolute inset-0" onClick={onClose} />
+  const hasUnsavedInput = !editingTx && (expr.trim().length > 0 || note.trim().length > 0);
 
-      <div className="relative z-10 flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-zinc-900 md:max-w-lg md:rounded-3xl md:border md:border-zinc-200/80 dark:md:border-zinc-800">
+  const handleBackdropClick = () => {
+    if (hasUnsavedInput) {
+      setToast('已输入内容，请点右上角关闭或完成');
+      window.setTimeout(() => setToast(null), 1600);
+      return;
+    }
+    onClose();
+  };
+
+  return (
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-[2px] md:items-center md:p-4">
+      <div className="absolute inset-0" onClick={handleBackdropClick} />
+
+      <div className="animate-sheet-up relative z-10 flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-zinc-900 md:max-w-lg md:rounded-3xl md:border md:border-zinc-200/80 dark:md:border-zinc-800">
         {/* Header: Type switcher & Close */}
         <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-zinc-800">
           <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
             <button
               type="button"
               onClick={() => handleTypeChange('expense')}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition active:scale-95 ${
                 type === 'expense'
                   ? 'bg-white text-rose-600 shadow-xs dark:bg-zinc-900 dark:text-rose-400'
                   : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
@@ -261,7 +279,7 @@ function QuickEntryDialog({
             <button
               type="button"
               onClick={() => handleTypeChange('income')}
-              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+              className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition active:scale-95 ${
                 type === 'income'
                   ? 'bg-white text-emerald-600 shadow-xs dark:bg-zinc-900 dark:text-emerald-400'
                   : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
@@ -271,28 +289,16 @@ function QuickEntryDialog({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {toast && (
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                 {toast}
               </span>
             )}
-            {editingTx && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleDeleteCurrent()}
-                className="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-600 transition hover:bg-rose-100 disabled:opacity-50 dark:bg-rose-950/50 dark:text-rose-400 dark:hover:bg-rose-950"
-                aria-label="删除账单"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                删除
-              </button>
-            )}
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 active:scale-90 active:bg-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 dark:active:bg-zinc-700"
               aria-label="关闭"
             >
               <X className="h-5 w-5" />
@@ -338,10 +344,10 @@ function QuickEntryDialog({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryId(cat.id)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl px-1.5 py-2 transition ${
+                  className={`flex flex-col items-center gap-1 rounded-2xl px-1.5 py-2.5 transition duration-100 active:scale-95 ${
                     selected
                       ? 'bg-zinc-900 text-white shadow-sm dark:bg-emerald-500 dark:text-zinc-950'
-                      : 'bg-zinc-100/80 text-zinc-700 hover:bg-zinc-200/70 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                      : 'bg-zinc-100/80 text-zinc-700 hover:bg-zinc-200/70 active:bg-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:active:bg-zinc-700'
                   }`}
                 >
                   <span className="text-xl leading-none">{cat.icon}</span>
@@ -360,10 +366,10 @@ function QuickEntryDialog({
             <button
               type="button"
               onClick={() => setDate(today)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition active:scale-95 ${
                 date === today
                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                  : 'bg-zinc-100 text-zinc-600 active:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'
               }`}
             >
               今天
@@ -371,15 +377,15 @@ function QuickEntryDialog({
             <button
               type="button"
               onClick={() => setDate(yesterday)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition active:scale-95 ${
                 date === yesterday
                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                  : 'bg-zinc-100 text-zinc-600 active:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'
               }`}
             >
               昨天
             </button>
-            <label className="relative flex cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            <label className="relative flex cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-600 transition active:scale-95 dark:bg-zinc-800 dark:text-zinc-300">
               <Calendar className="h-3.5 w-3.5" />
               <input
                 type="date"
@@ -391,10 +397,10 @@ function QuickEntryDialog({
             <button
               type="button"
               onClick={() => setShowTagsInput((v) => !v)}
-              className={`ml-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+              className={`ml-auto flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition active:scale-95 ${
                 showTagsInput || tagsText
                   ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300'
-                  : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+                  : 'bg-zinc-100 text-zinc-500 active:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'
               }`}
             >
               <Tag className="h-3 w-3" />
@@ -413,10 +419,10 @@ function QuickEntryDialog({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setNote(item)}
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition active:scale-95 ${
                       isActive
                         ? 'bg-emerald-500 text-white'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
+                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 active:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                     }`}
                   >
                     {item}
@@ -478,7 +484,7 @@ function QuickEntryDialog({
               type="button"
               disabled={saving}
               onClick={() => void handleSave(true)}
-              className="flex h-12 items-center justify-center gap-1 rounded-2xl bg-zinc-200/80 text-xs font-semibold text-zinc-800 transition active:scale-95 dark:bg-zinc-800 dark:text-zinc-100"
+              className="flex h-13 items-center justify-center gap-1 rounded-2xl bg-zinc-200/80 text-xs font-semibold text-zinc-800 transition active:scale-95 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:active:bg-zinc-700 md:h-12"
             >
               <Plus className="h-3.5 w-3.5" />
               再记
@@ -486,10 +492,13 @@ function QuickEntryDialog({
           ) : (
             <button
               type="button"
-              onClick={() => setExpr('')}
-              className="flex h-12 items-center justify-center rounded-2xl bg-zinc-200/80 text-xs font-semibold text-zinc-700 active:scale-95 dark:bg-zinc-800 dark:text-zinc-300"
+              disabled={saving}
+              onClick={() => void handleDeleteCurrent()}
+              className="flex h-13 items-center justify-center gap-1 rounded-2xl bg-rose-50 text-xs font-semibold text-rose-600 transition active:scale-95 active:bg-rose-100 disabled:opacity-50 dark:bg-rose-950/60 dark:text-rose-400 dark:active:bg-rose-900 md:h-12"
+              aria-label="删除账单"
             >
-              清空
+              <Trash2 className="h-3.5 w-3.5" />
+              删除
             </button>
           )}
 
@@ -497,7 +506,7 @@ function QuickEntryDialog({
             <button
               type="button"
               onClick={handleEvaluateInPlace}
-              className="flex h-12 items-center justify-center rounded-2xl bg-amber-500 text-lg font-bold text-white shadow-sm active:scale-95"
+              className="flex h-13 items-center justify-center rounded-2xl bg-amber-500 text-lg font-bold text-white shadow-sm transition active:scale-95 active:brightness-95 md:h-12"
             >
               =
             </button>
@@ -506,7 +515,7 @@ function QuickEntryDialog({
               type="button"
               disabled={saving}
               onClick={() => void handleSave(false)}
-              className={`flex h-12 items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-white shadow-sm transition active:scale-95 ${
+              className={`flex h-13 items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-white shadow-sm transition active:scale-95 active:brightness-95 md:h-12 ${
                 type === 'expense'
                   ? 'bg-rose-500 hover:bg-rose-600'
                   : 'bg-emerald-500 hover:bg-emerald-600'
@@ -535,10 +544,10 @@ function KeypadBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-12 items-center justify-center rounded-2xl text-lg font-semibold tabular-nums transition active:scale-95 ${
+      className={`flex h-13 items-center justify-center rounded-2xl text-lg font-semibold tabular-nums transition duration-75 active:scale-95 md:h-12 ${
         variant === 'op'
-          ? 'bg-zinc-200/70 text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200'
-          : 'bg-white text-zinc-900 shadow-2xs hover:bg-zinc-100/80 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800/90'
+          ? 'bg-zinc-200/70 text-zinc-800 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-200 dark:active:bg-zinc-700'
+          : 'bg-white text-zinc-900 shadow-2xs hover:bg-zinc-100/80 active:bg-zinc-200/80 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800/90 dark:active:bg-zinc-700'
       }`}
     >
       {label}
