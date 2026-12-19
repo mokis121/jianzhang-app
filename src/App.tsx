@@ -9,7 +9,6 @@ import {
   Plus,
   RefreshCw,
   Settings,
-  Sparkles,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { QuickEntryModal } from './components/QuickEntryModal';
@@ -83,11 +82,9 @@ export default function App() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F5F5F7] dark:bg-zinc-950">
+      <div className="flex min-h-dvh items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-zinc-500">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md">
-            <Sparkles className="h-6 w-6" />
-          </div>
+          <img src="./icon.svg" alt="简账" className="h-14 w-14 rounded-2xl shadow-md" />
           <span className="text-xs font-medium">正在加载本地账本...</span>
         </div>
       </div>
@@ -112,24 +109,22 @@ export default function App() {
               : '纯本地模式';
 
   return (
-    <div className="min-h-dvh bg-[#F5F5F7] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 md:flex">
+    <div className="min-h-dvh md:flex">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:justify-between md:border-r md:border-zinc-200/70 md:bg-white/80 md:p-4 md:backdrop-blur-xl dark:md:border-zinc-800/80 dark:md:bg-zinc-900/70">
+      <aside className="jz-sidebar hidden md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:justify-between md:p-4">
         <div className="space-y-6">
-          <div className="flex items-center gap-2.5 px-2 pt-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs">
-              <Sparkles className="h-5 w-5" />
-            </div>
+          <div className="flex items-center gap-2.5 px-1.5 pt-1">
+            <img src="./icon.svg" alt="简账" className="h-9 w-9 rounded-xl shadow-xs" />
             <div>
               <div className="text-sm font-bold tracking-tight">简账</div>
-              <div className="text-[11px] text-zinc-400">PC · iOS 极简账本</div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">PC · iOS 极简账本</div>
             </div>
           </div>
 
           <button
             type="button"
             onClick={openNewEntry}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 active:scale-[0.98]"
+            className="jz-emerald-btn flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-sm font-semibold text-white transition active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" />
             记一笔 (N)
@@ -144,10 +139,10 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition ${
+                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                     active
-                      ? 'bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-200'
+                      ? 'bg-[#16181d] text-white shadow-xs dark:bg-emerald-500/15 dark:text-teal-300 dark:ring-1 dark:ring-emerald-400/25'
+                      : 'text-zinc-600 hover:bg-black/[0.04] dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-200'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -168,7 +163,7 @@ export default function App() {
               void triggerSync();
             }
           }}
-          className="flex items-center gap-2.5 rounded-2xl bg-zinc-100/80 p-3 text-left transition hover:bg-zinc-200/70 dark:bg-zinc-800/60 dark:hover:bg-zinc-800"
+          className="jz-surface flex items-center gap-2.5 rounded-2xl p-3 text-left transition hover:brightness-[0.98] dark:hover:brightness-110"
         >
           <div className="shrink-0">
             {syncStatus.state === 'syncing' ? (
@@ -195,11 +190,9 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex min-h-dvh flex-1 flex-col">
         {/* Mobile Top Header */}
-        <header className="safe-pt sticky top-0 z-30 flex items-center justify-between border-b border-zinc-200/60 bg-[#F5F5F7]/85 px-4 pb-2.5 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/85 md:hidden">
+        <header className="safe-pt sticky top-0 z-30 flex items-center justify-between border-b border-black/[0.06] bg-[#f3f5f8]/80 px-4 pb-2.5 backdrop-blur-xl dark:border-white/[0.06] dark:bg-[#0c0f13]/80 md:hidden">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
+            <img src="./icon.svg" alt="简账" className="h-7 w-7 rounded-lg" />
             <span className="text-base font-bold tracking-tight">
               {NAV_ITEMS.find((i) => i.id === tab)?.label ?? '简账'}
             </span>
@@ -246,7 +239,7 @@ export default function App() {
       </div>
 
       {/* Mobile Bottom Navigation Bar with Elevated '+' Quick Entry Button */}
-      <nav className="safe-pb fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around border-t border-zinc-200/70 bg-white/90 px-2 pt-1.5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/90 md:hidden">
+      <nav className="safe-pb fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around border-t border-black/[0.06] bg-white/82 px-2 pt-1.5 backdrop-blur-xl dark:border-white/[0.07] dark:bg-[#11141a]/88 md:hidden">
         <MobileNavBtn
           label="明细"
           icon={ListOrdered}
@@ -263,7 +256,7 @@ export default function App() {
         <button
           type="button"
           onClick={openNewEntry}
-          className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 transition duration-100 active:scale-90 active:brightness-95"
+          className="jz-emerald-btn -mt-6 flex h-14 w-14 items-center justify-center rounded-full text-white transition duration-100 active:scale-90 active:brightness-95"
           aria-label="记一笔"
         >
           <Plus className="h-7 w-7" />

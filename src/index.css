@@ -21,7 +21,20 @@
   }
 
   body {
-    @apply bg-[#F5F5F7] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100;
+    color: #16181d;
+    background-color: #f3f5f8;
+    background-image:
+      radial-gradient(760px 480px at 0% 0%, rgba(52, 211, 153, 0.14), transparent 62%),
+      radial-gradient(680px 440px at 100% 100%, rgba(14, 165, 233, 0.11), transparent 62%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    color: #f3f5f8;
+    background-color: #0c0f13;
+    background-image:
+      radial-gradient(760px 480px at 0% 0%, rgba(16, 185, 129, 0.14), transparent 60%),
+      radial-gradient(680px 440px at 100% 100%, rgba(14, 165, 233, 0.10), transparent 62%);
   }
 
   button,
@@ -32,6 +45,53 @@
     -webkit-user-select: none;
     user-select: none;
   }
+}
+
+/* Proposal A: Apple Wallet × Emerald Glass surfaces */
+.jz-sidebar {
+  background: rgba(255, 255, 255, 0.72);
+  border-right: 1px solid rgba(15, 23, 42, 0.07);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.dark .jz-sidebar {
+  background: rgba(17, 20, 26, 0.80);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.jz-surface {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.dark .jz-surface {
+  background: rgba(24, 28, 36, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.jz-wallet-card {
+  background:
+    radial-gradient(300px 190px at 12% 8%, rgba(255, 255, 255, 0.28), transparent 62%),
+    linear-gradient(135deg, #10b981 0%, #0d9488 54%, #0f766e 100%);
+  box-shadow: 0 16px 36px rgba(13, 148, 136, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+.dark .jz-wallet-card {
+  background:
+    radial-gradient(300px 190px at 12% 8%, rgba(255, 255, 255, 0.20), transparent 62%),
+    linear-gradient(135deg, #059669 0%, #0d9488 56%, #115e59 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.09) inset, inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.jz-emerald-btn {
+  background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.jz-emerald-btn:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .tabular-nums {
@@ -47,12 +107,8 @@
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes sheetUp {
@@ -77,33 +133,12 @@
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 180ms ease-out both;
-}
-
-.animate-sheet-up {
-  animation: sheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-toast-pop {
-  animation: toastPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+.animate-fade-in { animation: fadeIn 180ms ease-out both; }
+.animate-sheet-up { animation: sheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-toast-pop { animation: toastPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Custom subtle scrollbars for desktop */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.25);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(113, 113, 122, 0.45); }

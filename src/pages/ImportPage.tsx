@@ -1,4 +1,4 @@
-import { CheckCircle2, FileSpreadsheet, UploadCloud } from 'lucide-react';
+﻿import { CheckCircle2, FileSpreadsheet, UploadCloud } from 'lucide-react';
 import { useState } from 'react';
 import { useLedger } from '../context/ledgerStore';
 import { getExistingExternalIds } from '../db/repository';
@@ -74,7 +74,7 @@ export function ImportPage() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl bg-white p-6 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-6">
         <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
           微信 / 支付宝账单导入
         </h2>
@@ -134,7 +134,7 @@ export function ImportPage() {
 
       {/* Preview Table */}
       {summary && (
-        <div className="overflow-hidden rounded-3xl bg-white shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface overflow-hidden rounded-[22px]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4 dark:border-zinc-800">
             <div className="flex items-center gap-2.5">
               <FileSpreadsheet className="h-5 w-5 text-emerald-500" />

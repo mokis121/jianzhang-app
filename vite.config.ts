@@ -18,7 +18,7 @@ export default defineConfig({
         short_name: '简账',
         description: '电脑端与 iOS 手机共用的极简记账软件，支持本地离线与 GitHub 私有仓库同步',
         theme_color: '#10b981',
-        background_color: '#f5f5f7',
+        background_color: '#f3f5f8',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: base,

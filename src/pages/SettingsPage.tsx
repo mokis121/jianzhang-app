@@ -1,4 +1,4 @@
-import {
+﻿import {
   Cloud,
   CloudOff,
   Copy,
@@ -215,7 +215,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       {/* GitHub Private Repo Sync Card */}
-      <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
@@ -429,7 +429,7 @@ export function SettingsPage() {
 
       {/* Appearance & Local Backup */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface rounded-[22px] p-5">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">外观主题</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {themeOptions.map((opt) => {
@@ -454,7 +454,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface rounded-[22px] p-5">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             本地导出与备份
           </h3>
@@ -499,7 +499,7 @@ export function SettingsPage() {
       </div>
 
       {/* Category Management */}
-      <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-5">
         <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">自定义收支分类</h3>
 
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-zinc-50 p-3 dark:bg-zinc-950/60">

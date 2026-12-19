@@ -146,22 +146,22 @@ export function TransactionsPage({
     <div className="space-y-5">
       {/* Month Bar & Quick Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-2xl bg-white p-1 shadow-2xs ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface flex items-center gap-1 rounded-2xl p-1">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(month, -1))}
-            className="rounded-xl p-1.5 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="rounded-xl p-1.5 text-zinc-500 transition hover:bg-black/[0.05] dark:hover:bg-white/[0.07]"
             aria-label="上个月"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-[96px] text-center text-sm font-semibold tabular-nums">
+          <span className="min-w-[100px] text-center text-sm font-bold tracking-tight tabular-nums">
             {formatMonthLabel(month)}
           </span>
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(month, 1))}
-            className="rounded-xl p-1.5 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="rounded-xl p-1.5 text-zinc-500 transition hover:bg-black/[0.05] dark:hover:bg-white/[0.07]"
             aria-label="下个月"
           >
             <ChevronRight className="h-4 w-4" />
@@ -172,7 +172,7 @@ export function TransactionsPage({
           <button
             type="button"
             onClick={() => void handleExportMonthCsv()}
-            className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-zinc-700 shadow-2xs ring-1 ring-zinc-200/70 transition hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-zinc-800"
+            className="jz-surface flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:brightness-[0.98] dark:text-zinc-200 dark:hover:brightness-110"
           >
             <Download className="h-3.5 w-3.5" />
             导出本月 CSV
@@ -180,7 +180,7 @@ export function TransactionsPage({
           <button
             type="button"
             onClick={onOpenNew}
-            className="hidden items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-600 md:flex"
+            className="jz-emerald-btn hidden items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition md:flex"
           >
             <Plus className="h-4 w-4" />
             记一笔 (N)
@@ -188,68 +188,73 @@ export function TransactionsPage({
         </div>
       </div>
 
-      {/* Desktop Dual-Column Layout: Left/Top Summary + Right/Main Ledger List */}
+      {/* Desktop Dual-Column Layout: Left/Top Emerald Wallet Card + Right/Main Ledger List */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Left Dashboard Column */}
         <div className="space-y-4 xl:col-span-4">
-          <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
-            <div className="text-xs font-medium text-zinc-400">本月支出</div>
-            <div className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">
-              {formatCents(summary.expenseCents, settings.defaultCurrencySymbol)}
+          <div className="jz-wallet-card rounded-[24px] p-5 text-white">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-xs font-medium text-white/80">本月支出</div>
+                <div className="mt-1 text-3xl font-bold tracking-tight tabular-nums">
+                  {formatCents(summary.expenseCents, settings.defaultCurrencySymbol)}
+                </div>
+              </div>
+              {monthBudgetCents > 0 && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums backdrop-blur-sm ${
+                    isOverBudget
+                      ? 'bg-rose-500/80 text-white'
+                      : 'bg-white/20 text-white'
+                  }`}
+                >
+                  {isOverBudget ? '已超支' : `预算 ${budgetPct}%`}
+                </span>
+              )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+            {monthBudgetCents > 0 && (
+              <div className="mt-4 space-y-1.5">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      isOverBudget ? 'bg-rose-300' : 'bg-white'
+                    }`}
+                    style={{ width: `${budgetPct}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-white/85 tabular-nums">
+                  <span>
+                    {isOverBudget
+                      ? `超支 ${formatCents(summary.expenseCents - monthBudgetCents)}`
+                      : `剩余可用 ${formatCents(monthBudgetCents - summary.expenseCents)}`}
+                  </span>
+                  <span>上限 {formatCents(monthBudgetCents, settings.defaultCurrencySymbol)}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-3.5">
               <div>
-                <div className="text-xs text-zinc-400">本月收入</div>
-                <div className="mt-0.5 text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-                  {formatCents(summary.incomeCents, settings.defaultCurrencySymbol)}
+                <div className="text-xs text-white/75">本月收入</div>
+                <div className="mt-0.5 text-base font-bold tabular-nums">
+                  +{formatCents(summary.incomeCents, settings.defaultCurrencySymbol)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-zinc-400">本月结余</div>
+                <div className="text-xs text-white/75">本月结余</div>
                 <div
-                  className={`mt-0.5 text-base font-semibold tabular-nums ${
-                    summary.netCents >= 0
-                      ? 'text-zinc-900 dark:text-zinc-100'
-                      : 'text-rose-500'
+                  className={`mt-0.5 text-base font-bold tabular-nums ${
+                    summary.netCents < 0 ? 'text-rose-200' : 'text-white'
                   }`}
                 >
                   {formatCents(summary.netCents, settings.defaultCurrencySymbol, true)}
                 </div>
               </div>
             </div>
-
-            {monthBudgetCents > 0 && (
-              <div className="mt-4 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-zinc-500 dark:text-zinc-400">本月预算进度</span>
-                  <span
-                    className={`font-semibold tabular-nums ${
-                      isOverBudget ? 'text-rose-500' : 'text-zinc-700 dark:text-zinc-200'
-                    }`}
-                  >
-                    {isOverBudget
-                      ? `已超支 ${formatCents(summary.expenseCents - monthBudgetCents)}`
-                      : `剩余 ${formatCents(monthBudgetCents - summary.expenseCents)}`}
-                  </span>
-                </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      isOverBudget
-                        ? 'bg-rose-500'
-                        : budgetPct >= 80
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                    }`}
-                    style={{ width: `${budgetPct}%` }}
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
-          <div className="hidden rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800 xl:block">
+          <div className="jz-surface hidden rounded-[22px] p-5 xl:block">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 支出分类速览
@@ -276,7 +281,7 @@ export function TransactionsPage({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="搜索备注、分类、标签或金额 (按 / 聚焦)"
-                className="w-full rounded-2xl bg-white py-2.5 pr-4 pl-10 text-sm text-zinc-900 shadow-2xs ring-1 ring-zinc-200/70 placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-500/40 focus:outline-none dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-800"
+                className="jz-surface w-full rounded-2xl py-2.5 pr-4 pl-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-emerald-500/40 focus:outline-none dark:text-zinc-100"
               />
             </div>
 
@@ -284,7 +289,7 @@ export function TransactionsPage({
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as 'all' | TransactionType)}
-                className="rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-zinc-700 shadow-2xs ring-1 ring-zinc-200/70 focus:outline-none dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800"
+                className="jz-surface rounded-2xl px-3 py-2.5 text-xs font-medium text-zinc-700 focus:outline-none dark:text-zinc-200"
               >
                 <option value="all">全部收支</option>
                 <option value="expense">仅看支出</option>
@@ -294,7 +299,7 @@ export function TransactionsPage({
               <select
                 value={filterCategoryId}
                 onChange={(e) => setFilterCategoryId(e.target.value)}
-                className="max-w-[140px] rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-zinc-700 shadow-2xs ring-1 ring-zinc-200/70 focus:outline-none dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800"
+                className="jz-surface max-w-[140px] rounded-2xl px-3 py-2.5 text-xs font-medium text-zinc-700 focus:outline-none dark:text-zinc-200"
               >
                 <option value="all">全部分类</option>
                 {categories.map((c) => (
@@ -308,7 +313,7 @@ export function TransactionsPage({
 
           {/* Grouped Ledger List */}
           {groupedByDate.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl bg-white px-6 py-16 text-center shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+            <div className="jz-surface flex flex-col items-center justify-center rounded-[22px] px-6 py-16 text-center">
               <div className="text-4xl">🧾</div>
               <p className="mt-3 text-sm font-medium text-zinc-700 dark:text-zinc-200">
                 {monthTransactions.length === 0 ? '这个月还没有记账记录' : '没有匹配筛选条件的账单'}
@@ -319,7 +324,7 @@ export function TransactionsPage({
               <button
                 type="button"
                 onClick={onOpenNew}
-                className="mt-4 flex items-center gap-1.5 rounded-2xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-600"
+                className="jz-emerald-btn mt-4 flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white transition"
               >
                 <Plus className="h-4 w-4" />
                 立即记一笔
@@ -330,9 +335,9 @@ export function TransactionsPage({
               {groupedByDate.map((group) => (
                 <div
                   key={group.date}
-                  className="overflow-hidden rounded-3xl bg-white shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800"
+                  className="jz-surface overflow-hidden rounded-[22px]"
                 >
-                  <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/70 px-4 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900/80">
+                  <div className="flex items-center justify-between border-b border-black/[0.05] bg-black/[0.02] px-4 py-2.5 text-xs dark:border-white/[0.06] dark:bg-white/[0.02]">
                     <span className="font-medium text-zinc-500 dark:text-zinc-400">
                       {formatDateGroupLabel(group.date)}
                     </span>

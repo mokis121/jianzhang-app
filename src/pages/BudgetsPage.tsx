@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
+﻿import { AlertTriangle, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLedger } from '../context/ledgerStore';
 import {
@@ -135,7 +135,7 @@ export function BudgetsPage({ month, onChangeMonth }: BudgetsPageProps) {
       </div>
 
       {/* Overall Monthly Budget Card */}
-      <div className="rounded-3xl bg-white p-6 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-xs font-medium text-zinc-400">月度总预算</div>
@@ -240,7 +240,7 @@ export function BudgetsPage({ month, onChangeMonth }: BudgetsPageProps) {
       </div>
 
       {/* Category Budgets */}
-      <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">分类预算</h3>
 

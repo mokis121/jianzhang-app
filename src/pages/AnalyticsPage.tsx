@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+﻿import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CategoryDonutChart, TrendBarChart } from '../components/Charts';
 import { useLedger } from '../context/ledgerStore';
@@ -222,7 +222,7 @@ export function AnalyticsPage({ month, onChangeMonth }: AnalyticsPageProps) {
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface rounded-[22px] p-5">
           <h3 className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             分类占比
           </h3>
@@ -233,7 +233,7 @@ export function AnalyticsPage({ month, onChangeMonth }: AnalyticsPageProps) {
           />
         </div>
 
-        <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="jz-surface rounded-[22px] p-5">
           <h3 className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             {period === 'month' ? '每日趋势' : '月度趋势'}
           </h3>
@@ -242,7 +242,7 @@ export function AnalyticsPage({ month, onChangeMonth }: AnalyticsPageProps) {
       </div>
 
       {/* Top Transactions */}
-      <div className="rounded-3xl bg-white p-5 shadow-2xs ring-1 ring-zinc-200/60 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="jz-surface rounded-[22px] p-5">
         <h3 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           大额{txType === 'expense' ? '支出' : '收入'}排行
         </h3>
